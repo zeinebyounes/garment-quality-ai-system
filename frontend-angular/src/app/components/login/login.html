@@ -1,0 +1,48 @@
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+  <div class="card shadow-lg p-4" style="max-width: 400px; width: 100%; border-radius: 12px;">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold text-primary">SARTEX <span class="text-dark">AI</span></h2>
+      <p class="text-muted">Quality Control Application Login</p>
+    </div>
+
+    <!-- Message d'erreur ken famma -->
+    <div *ngIf="errorMessage" class="alert alert-danger text-center p-2 small">
+      {{ errorMessage }}
+    </div>
+
+    <form (ngSubmit)="onSubmit()">
+      <!-- 🛠️ Tasli7: Mappina l-username s7i7 m3a class bootstrap form-control -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Nom d'utilisateur</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <input 
+            type="text" 
+            class="form-control" 
+            name="username" 
+            [(ngModel)]="credentials.username" 
+            placeholder="Username" 
+            required>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Mot de passe</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input 
+            type="password" 
+            class="form-control" 
+            name="password" 
+            [(ngModel)]="credentials.password" 
+            placeholder="••••••••" 
+            required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 fw-bold py-2" style="border-radius: 8px;">
+        Se connecter <i class="bi bi-box-arrow-in-right ms-1"></i>
+      </button>
+    </form>
+  </div>
+</div>

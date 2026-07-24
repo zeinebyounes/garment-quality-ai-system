@@ -1,0 +1,99 @@
+<!-- Navbar -->
+<nav class="navbar navbar-dark bg-dark px-4 py-3 shadow-sm">
+  <span class="navbar-brand fw-bold text-primary">SARTEX <span class="text-white">AI Control</span></span>
+  <a routerLink="/dashboard" class="btn btn-outline-light btn-sm">
+    <i class="bi bi-arrow-left me-1"></i> Retour au Dashboard
+  </a>
+</nav>
+
+<div class="container my-5">
+  <div class="row g-5">
+    
+    <!-- Formulaire d'envoi -->
+    <div class="col-md-5">
+      <div class="card shadow-sm p-4 border-0">
+        <h4 class="fw-bold text-secondary mb-4"><i class="bi bi-camera me-2"></i>Analyse de vêtement</h4>
+        
+        <div *ngIf="errorMessage" class="alert alert-warning p-2 small">{{ errorMessage }}</div>
+
+        <form (ngSubmit)="onAnalyze()">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">URL de l'image du Jeans</label>
+            <input type="text" class="form-control" [(ngModel)]="imageUrl" name="imageUrl" placeholder="http://example.com/jeans.jpg" required>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Taille Cible (Target Size)</label>
+            <select class="form-select" [(ngModel)]="targetSize" name="targetSize">
+              <option value="S">S (Small)</option>
+              <option value="M">M (Medium)</option>
+              <option value="L">L (Large)</option>
+              <option value="XL">XL (X-Large)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 fw-bold py-2" [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+            {{ loading ? 'Analyse en cours...' : 'Lancer l\'analyse AI' }}
+          </button>
+        </form>
+      </div>
+
+      <!-- Preview de l'image -->
+      <div class="card shadow-sm mt-4 p-2 text-center bg-light" *ngIf="imageUrl && !loading">
+        <p class="small text-muted mb-2">Aperçu de l'image :</p>
+        <img [src]="imageUrl" class="img-fluid rounded shadow-sm" style="max-height: 200px; object-fit: contain;" alt="Jeans Preview">
+      </div>
+    </div>
+
+    <!-- Zone de Résultats -->
+    <div class="col-md-7">
+      <!-- State 1: En attente -->
+      <div class="card shadow-sm border-0 d-flex flex-column justify-content-center align-items-center p-5 text-muted min-vh-50" *ngIf="!loading && !result">
+        <i class="bi bi-cpu display-1 mb-3 text-light"></i>
+        <h5>Prêt pour l'analyse</h5>
+        <p class="small text-center">Remplissez les informations à gauche et lancez le modèle d'intelligence artificielle.</p>
+      </div>
+
+      <!-- State 2: Loading Animation -->
+      <div class="card shadow-sm border-0 d-flex flex-column justify-content-center align-items-center p-5 min-vh-50" *ngIf="loading">
+        <div class="spinner-grow text-primary mb-3" style="width: 3rem; height: 3rem;"></div>
+        <h5 class="fw-bold text-secondary">Le modèle AI traite l'image...</h5>
+        <p class="text-muted small">Calcul des dimensions (Waist & Length) via OpenCV</p>
+      </div>
+
+      <!-- State 3: Résultat de l'analyse -->
+      <div class="card shadow-sm border-0 p-4" *ngIf="!loading && result">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h4 class="fw-bold text-secondary mb-0"><i class="bi bi-bar-chart-steps me-2"></i>Résultats de l'Analyse</h4>
+          <!-- 🚨 Class dynamic pour le badge (Vert pour ACCEPTED, Rouge pour le reste) -->
+          <span class="badge px-3 py-2 fs-6" [ngClass]="result.status === 'ACCEPTED' ? 'bg-success' : 'bg-danger'">
+            {{ result.status }}
+          </span>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <div class="bg-light p-3 rounded text-center">
+              <div class="text-muted small">Tour de taille (Waist)</div>
+              <div class="h2 fw-bold text-dark mt-1">{{ result.waist }} <span class="fs-6 text-muted">cm</span></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="bg-light p-3 rounded text-center">
+              <div class="text-muted small">Longueur (Length)</div>
+              <div class="h2 fw-bold text-dark mt-1">{{ result.length }} <span class="fs-6 text-muted">cm</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 🚨 Class dynamic pour l'alerte de conformité -->
+        <div class="alert mb-0" [ngClass]="result.status === 'ACCEPTED' ? 'alert-success' : 'alert-danger'">
+          <i class="bi" [ngClass]="result.status === 'ACCEPTED' ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
+          <strong class="ms-2">{{ result.message }}</strong>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
